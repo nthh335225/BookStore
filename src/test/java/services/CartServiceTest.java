@@ -102,10 +102,9 @@ public class CartServiceTest {
         verifyNoInteractions(cartRepository);
     }
 
-    @Test
-    void shouldAddItem_WhenUserExistsAndStockEnough() {
-        int quantitySelected = 3;
-
+    @ParameterizedTest
+    @ValueSource(ints = {4, 5, 3})
+    void shouldAddItem_WhenUserExistsAndStockEnough(int quantitySelected) {
         when(userRepository.findById(USER_ID)).thenReturn(user);
         when(cartRepository.getCart(USER_ID)).thenReturn(cart);
 
@@ -122,12 +121,13 @@ public class CartServiceTest {
         verify(cartRepository).saveCartItem(cart.getItems());
     }
 
-    @Test
-    void shouldLimitQuantity_WhenRequestedExceedsStock() {
+    @ParameterizedTest
+    @ValueSource(ints = {10, 20, 50})
+    void shouldLimitQuantity_WhenRequestedExceedsStock(int quantitySelected) {
         when(userRepository.findById(USER_ID)).thenReturn(user);
         when(cartRepository.getCart(USER_ID)).thenReturn(cart);
 
-        cartService.addToCart(USER_ID, book, 10);
+        cartService.addToCart(USER_ID, book, quantitySelected);
 
         assertThat(cart.getItems(), hasSize(1));
 
